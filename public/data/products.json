@@ -1,0 +1,337 @@
+[
+  {
+    "id": "espresso",
+    "name": "Espresso",
+    "price": 3.5,
+    "category": "beverages",
+    "icon": "☕",
+    "description": "Rich, bold espresso shot",
+    "inventory": 25,
+    "customizations": [
+      {
+        "id": "size",
+        "name": "Size",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "small", "name": "Small", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 1.5 },
+          { "id": "large", "name": "Large", "priceModifier": 3.0 }
+        ]
+      },
+      {
+        "id": "toppings",
+        "name": "Toppings",
+        "type": "multiselect",
+        "required": false,
+        "options": [
+          { "id": "extra_shot", "name": "Extra Shot", "priceModifier": 1.5 },
+          {
+            "id": "whipped_cream",
+            "name": "Whipped Cream",
+            "priceModifier": 0.5
+          },
+          { "id": "extra_hot", "name": "Extra Hot", "priceModifier": 0 },
+          { "id": "decaf", "name": "Decaf", "priceModifier": 0 },
+          { "id": "sugar_free", "name": "Sugar Free", "priceModifier": 0 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "latte",
+    "name": "Latte",
+    "price": 5.5,
+    "category": "beverages",
+    "icon": "🥛",
+    "description": "Smooth espresso with steamed milk",
+    "inventory": 18,
+    "customizations": [
+      {
+        "id": "size",
+        "name": "Size",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "small", "name": "Small", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 1.5 },
+          { "id": "large", "name": "Large", "priceModifier": 3.0 }
+        ]
+      },
+      {
+        "id": "milk",
+        "name": "Milk Type",
+        "type": "select",
+        "required": false,
+        "options": [
+          { "id": "regular", "name": "Regular Milk", "priceModifier": 0 },
+          { "id": "almond", "name": "Almond Milk", "priceModifier": 0.6 },
+          { "id": "oat", "name": "Oat Milk", "priceModifier": 0.6 },
+          { "id": "soy", "name": "Soy Milk", "priceModifier": 0.5 }
+        ]
+      },
+      {
+        "id": "toppings",
+        "name": "Toppings",
+        "type": "multiselect",
+        "required": false,
+        "options": [
+          { "id": "extra_shot", "name": "Extra Shot", "priceModifier": 1.5 },
+          {
+            "id": "whipped_cream",
+            "name": "Whipped Cream",
+            "priceModifier": 0.5
+          },
+          { "id": "extra_hot", "name": "Extra Hot", "priceModifier": 0 },
+          { "id": "decaf", "name": "Decaf", "priceModifier": 0 },
+          { "id": "sugar_free", "name": "Sugar Free", "priceModifier": 0 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cold_brew",
+    "name": "Cold Brew",
+    "price": 4.5,
+    "category": "beverages",
+    "icon": "🧊",
+    "description": "Smooth cold-brewed coffee",
+    "inventory": 12,
+    "customizations": [
+      {
+        "id": "size",
+        "name": "Size",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "small", "name": "Small", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 1.5 },
+          { "id": "large", "name": "Large", "priceModifier": 3.0 }
+        ]
+      },
+      {
+        "id": "milk",
+        "name": "Milk Type",
+        "type": "select",
+        "required": false,
+        "options": [
+          { "id": "regular", "name": "Regular Milk", "priceModifier": 0 },
+          { "id": "almond", "name": "Almond Milk", "priceModifier": 0.6 },
+          { "id": "oat", "name": "Oat Milk", "priceModifier": 0.6 },
+          { "id": "soy", "name": "Soy Milk", "priceModifier": 0.5 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iced_tea",
+    "name": "Iced Tea",
+    "price": 3.0,
+    "category": "beverages",
+    "icon": "🧋",
+    "description": "Refreshing iced tea",
+    "inventory": 30,
+    "customizations": [
+      {
+        "id": "size",
+        "name": "Size",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "small", "name": "Small", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 1.5 },
+          { "id": "large", "name": "Large", "priceModifier": 3.0 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gourmet_burger",
+    "name": "Gourmet Burger",
+    "price": 12.5,
+    "category": "food",
+    "icon": "🍔",
+    "description": "Premium beef patty with artisan toppings",
+    "inventory": 8,
+    "customizations": [
+      {
+        "id": "doneness",
+        "name": "How would you like it cooked?",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "medium_rare", "name": "Medium Rare", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 0 },
+          { "id": "medium_well", "name": "Medium Well", "priceModifier": 0 },
+          { "id": "well_done", "name": "Well Done", "priceModifier": 0 }
+        ]
+      },
+      {
+        "id": "extras",
+        "name": "Add Extras",
+        "type": "multiselect",
+        "required": false,
+        "options": [
+          { "id": "cheese", "name": "Cheese", "priceModifier": 1.5 },
+          { "id": "bacon", "name": "Bacon", "priceModifier": 2.5 },
+          { "id": "avocado", "name": "Avocado", "priceModifier": 2.0 },
+          {
+            "id": "mushrooms",
+            "name": "Grilled Mushrooms",
+            "priceModifier": 1.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fish_tacos",
+    "name": "Fish Tacos",
+    "price": 11.5,
+    "category": "food",
+    "icon": "🐟",
+    "description": "Fresh fish tacos with slaw and sauce",
+    "inventory": 6,
+    "customizations": [
+      {
+        "id": "fish_type",
+        "name": "Fish Type",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "mahi", "name": "Mahi Mahi", "priceModifier": 0 },
+          { "id": "cod", "name": "Beer Battered Cod", "priceModifier": 1.0 },
+          { "id": "salmon", "name": "Grilled Salmon", "priceModifier": 2.0 }
+        ]
+      },
+      {
+        "id": "spice_level",
+        "name": "Spice Level",
+        "type": "select",
+        "required": false,
+        "options": [
+          { "id": "mild", "name": "Mild", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 0 },
+          { "id": "hot", "name": "Hot", "priceModifier": 0 },
+          { "id": "extra_hot", "name": "Extra Hot", "priceModifier": 0.5 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "street_tacos",
+    "name": "Street Tacos (3)",
+    "price": 9.5,
+    "category": "food",
+    "icon": "🌮",
+    "description": "Authentic street-style tacos",
+    "inventory": 15,
+    "customizations": [
+      {
+        "id": "meat",
+        "name": "Meat Choice",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "carnitas", "name": "Carnitas", "priceModifier": 0 },
+          { "id": "carne_asada", "name": "Carne Asada", "priceModifier": 1.0 },
+          { "id": "chicken", "name": "Grilled Chicken", "priceModifier": 0 },
+          { "id": "al_pastor", "name": "Al Pastor", "priceModifier": 0.5 }
+        ]
+      },
+      {
+        "id": "spice_level",
+        "name": "Spice Level",
+        "type": "select",
+        "required": false,
+        "options": [
+          { "id": "mild", "name": "Mild", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 0 },
+          { "id": "hot", "name": "Hot", "priceModifier": 0 },
+          { "id": "extra_hot", "name": "Extra Hot", "priceModifier": 0.5 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cheesecake",
+    "name": "Cheesecake",
+    "price": 6.5,
+    "category": "desserts",
+    "icon": "🍰",
+    "description": "Rich New York style cheesecake",
+    "inventory": 4
+  },
+  {
+    "id": "chocolate_cake",
+    "name": "Chocolate Cake",
+    "price": 5.5,
+    "category": "desserts",
+    "icon": "🎂",
+    "description": "Decadent chocolate layer cake",
+    "inventory": 7
+  },
+  {
+    "id": "chips",
+    "name": "Potato Chips",
+    "price": 2.5,
+    "category": "snacks",
+    "icon": "🥔",
+    "description": "Crispy seasoned potato chips",
+    "inventory": 22,
+    "customizations": [
+      {
+        "id": "flavor",
+        "name": "Flavor",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "id": "original", "name": "Original", "priceModifier": 0 },
+          { "id": "bbq", "name": "BBQ", "priceModifier": 0 },
+          {
+            "id": "sour_cream",
+            "name": "Sour Cream & Onion",
+            "priceModifier": 0
+          },
+          { "id": "jalapeno", "name": "Jalapeño", "priceModifier": 0.25 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nachos",
+    "name": "Nachos",
+    "price": 7.5,
+    "category": "snacks",
+    "icon": "🧀",
+    "description": "Tortilla chips with cheese and toppings",
+    "inventory": 9,
+    "customizations": [
+      {
+        "id": "spice_level",
+        "name": "Spice Level",
+        "type": "select",
+        "required": false,
+        "options": [
+          { "id": "mild", "name": "Mild", "priceModifier": 0 },
+          { "id": "medium", "name": "Medium", "priceModifier": 0 },
+          { "id": "hot", "name": "Hot", "priceModifier": 0 },
+          { "id": "extra_hot", "name": "Extra Hot", "priceModifier": 0.5 }
+        ]
+      },
+      {
+        "id": "nacho_toppings",
+        "name": "Toppings",
+        "type": "multiselect",
+        "required": false,
+        "options": [
+          { "id": "jalapenos", "name": "Jalapeños", "priceModifier": 0.5 },
+          { "id": "sour_cream", "name": "Sour Cream", "priceModifier": 0.75 },
+          { "id": "guacamole", "name": "Guacamole", "priceModifier": 1.5 },
+          { "id": "salsa", "name": "Salsa", "priceModifier": 0.5 },
+          { "id": "ground_beef", "name": "Ground Beef", "priceModifier": 2.5 }
+        ]
+      }
+    ]
+  }
+]
