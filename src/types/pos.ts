@@ -7,6 +7,7 @@ export interface Product {
   description?: string
   customizations?: Customization[]
   inventory: number
+  updatedAt?: number
 }
 
 export interface Customization {
@@ -36,6 +37,7 @@ export interface Category {
   id: string
   name: string
   color: string
+  updatedAt?: number
 }
 
 export interface OrderItem {

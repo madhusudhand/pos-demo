@@ -1,4 +1,4 @@
-import { db } from './db'
+import { db, type OutboxChange } from './db'
 import { fetchProducts, fetchCategories } from '../api/dataApi'
 import type { Product, Category, Order } from '../../types/pos'
 
@@ -53,7 +53,7 @@ export class DataManager {
   }
 
   async saveOrder(order: Order): Promise<void> {
-    await db.transaction('rw', db.orders, db.products, async () => {
+    await db.transaction('rw', db.orders, db.products, db.outbox, async () => {
       await db.orders.add(order)
       for (const item of order.items) {
         const product = await db.products.get(item.productId)
@@ -64,9 +64,31 @@ export class DataManager {
           )
           if (newInventory !== product.inventory) {
             await db.products.update(product.id, { inventory: newInventory })
+            const change: OutboxChange = {
+              id: `${Date.now()}-${product.id}`,
+              entity: 'product',
+              entityId: product.id,
+              op: 'upsert',
+              payload: {
+                ...product,
+                inventory: newInventory,
+                updatedAt: Date.now(),
+              },
+              ts: Date.now(),
+            }
+            await db.outbox.put(change)
           }
         }
       }
+      const orderChange: OutboxChange = {
+        id: `${Date.now()}-order-${order.id}`,
+        entity: 'order',
+        entityId: order.id,
+        op: 'upsert',
+        payload: order,
+        ts: Date.now(),
+      }
+      await db.outbox.put(orderChange)
     })
   }
 
