@@ -9,6 +9,7 @@ class POSDatabase extends Dexie {
   orders!: Table<Order, string>
   outbox!: Table<OutboxChange, string>
   syncStatus!: Table<SyncStatusRecord, string>
+  printJobs!: Table<PrintJob, string>
 
   constructor() {
     super('posDatabase')
@@ -23,6 +24,14 @@ class POSDatabase extends Dexie {
       orders: 'id, createdAt',
       outbox: 'id, entity, op, ts',
       syncStatus: 'id',
+    })
+    this.version(3).stores({
+      products: 'id, name, category, updatedAt',
+      categories: 'id, name, updatedAt',
+      orders: 'id, createdAt',
+      outbox: 'id, entity, op, ts',
+      syncStatus: 'id',
+      printJobs: 'id, status, destination, priority, scheduledAt, createdAt',
     })
   }
 }
@@ -47,4 +56,32 @@ export interface SyncStatusRecord {
   lastSyncAt?: number
   inProgress?: boolean
   error?: string | null
+}
+
+export type PrintDestination = 'receipt' | 'kitchen' | 'bar'
+export type PrintPriority = 'high' | 'normal' | 'low'
+export type PrintJobStatus = 'pending' | 'printing' | 'completed' | 'failed'
+
+export type PrintFormat = 'text' | 'escpos'
+
+export interface PrintJob {
+  id: string
+  destination: PrintDestination
+  priority: PrintPriority
+  status: PrintJobStatus
+  attempts: number
+  maxAttempts: number
+  scheduledAt: number
+  createdAt: number
+  updatedAt?: number
+  // arbitrary payload for templates (e.g., order)
+  payload: unknown
+  // rendered content to print
+  content?: string
+  // target format
+  format?: PrintFormat
+  // ESC/POS bytes (if format is escpos)
+  binary?: Uint8Array
+  // last error message
+  lastError?: string | null
 }

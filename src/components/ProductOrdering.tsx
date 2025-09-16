@@ -5,6 +5,7 @@ import { Cart } from './Cart'
 import { useCart } from '../hooks/useCart'
 import type { Product, CartItem } from '../types/pos'
 import { dataManager } from '../services/storage/DataManager'
+import { printJobManager } from '../services/storage/PrintJobManager'
 
 interface ProductOrderingProps {
   currentView: 'products' | 'cart'
@@ -69,6 +70,8 @@ export const ProductOrdering: React.FC<ProductOrderingProps> = ({
     }
     try {
       await dataManager.saveOrder(order)
+      // enqueue a receipt print job; kitchen/bar can be added similarly based on items
+      await printJobManager.enqueue(order, 'receipt', 'normal')
     } catch (e) {
       console.error('Failed to save order locally', e)
     }
