@@ -4,6 +4,7 @@ import { CustomizationModal } from './CustomizationModal'
 import { Cart } from './Cart'
 import { useCart } from '../hooks/useCart'
 import type { Product, CartItem } from '../types/pos'
+import { dataManager } from '../services/storage/DataManager'
 
 interface ProductOrderingProps {
   currentView: 'products' | 'cart'
@@ -52,7 +53,25 @@ export const ProductOrdering: React.FC<ProductOrderingProps> = ({
     setIsCustomizationModalOpen(true)
   }
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
+    const items = cartItems.map(item => ({
+      productId: item.product.id,
+      quantity: item.quantity,
+      customizations: item.customizations,
+      totalPrice: item.totalPrice,
+    }))
+    const total = items.reduce((sum, i) => sum + i.totalPrice, 0)
+    const order = {
+      id: Date.now().toString(),
+      items,
+      total,
+      createdAt: Date.now(),
+    }
+    try {
+      await dataManager.saveOrder(order)
+    } catch (e) {
+      console.error('Failed to save order locally', e)
+    }
     clearCart()
   }
 

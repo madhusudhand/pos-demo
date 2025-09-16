@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import type { Product } from '../types/pos'
-import { fetchProducts } from '../services/api/dataApi'
+import { dataManager } from '../services/storage/DataManager'
 import { CategorySelector } from './CategorySelector'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../services/storage/db'
 
 interface ProductGridProps {
   onProductSelect: (product: Product) => void
@@ -15,12 +17,14 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const liveProducts = useLiveQuery(() => db.products.toArray(), [])
+
   useEffect(() => {
     const loadProducts = async () => {
       try {
         setLoading(true)
         setError(null)
-        const fetchedProducts = await fetchProducts()
+        const fetchedProducts = await dataManager.getProducts()
         setProducts(fetchedProducts)
       } catch (err) {
         setError('Failed to load products. Please try again.')
@@ -33,10 +37,13 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     loadProducts()
   }, [])
 
+  const effectiveProducts = liveProducts ?? products
   const filteredProducts =
     selectedCategory === 'all'
-      ? products
-      : products.filter(product => product.category === selectedCategory)
+      ? effectiveProducts
+      : effectiveProducts.filter(
+          product => product.category === selectedCategory,
+        )
 
   if (loading) {
     return (

@@ -37,3 +37,17 @@ export interface Category {
   name: string
   color: string
 }
+
+export interface OrderItem {
+  productId: string
+  quantity: number
+  customizations: Record<string, unknown>
+  totalPrice: number
+}
+
+export interface Order {
+  id: string
+  items: OrderItem[]
+  total: number
+  createdAt: number
+}
