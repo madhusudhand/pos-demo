@@ -2,7 +2,25 @@ import { db, type OutboxChange } from './db'
 import { fetchProducts, fetchCategories } from '../api/dataApi'
 import type { Product, Category, Order } from '../../types/pos'
 
-export class DataManager {
+type StoreEvent =
+  | { type: 'write-queued'; entity: string; id: string }
+  | { type: 'write-applied'; entity: string; id: string }
+  | { type: 'error'; message: string }
+
+export class OfflineDataStore {
+  private listeners: Array<(e: StoreEvent) => void> = []
+
+  on(listener: (e: StoreEvent) => void): () => void {
+    this.listeners.push(listener)
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== listener)
+    }
+  }
+  private emit(e: StoreEvent) {
+    for (const l of this.listeners) l(e)
+  }
+
+  // Read-through caching for products
   async getProducts(): Promise<Product[]> {
     const cached = await db.products.toArray()
     if (cached.length > 0) {
@@ -17,7 +35,7 @@ export class DataManager {
     return products
   }
 
-  async refreshProductsInBackground(): Promise<void> {
+  private async refreshProductsInBackground(): Promise<void> {
     const productsFromApi = await fetchProducts()
     await db.transaction('rw', db.products, async () => {
       for (const apiProduct of productsFromApi) {
@@ -30,6 +48,7 @@ export class DataManager {
     })
   }
 
+  // Read-through caching for categories
   async getCategories(): Promise<Category[]> {
     const cached = await db.categories.toArray()
     if (cached.length > 0) {
@@ -44,7 +63,7 @@ export class DataManager {
     return categories
   }
 
-  async refreshCategoriesInBackground(): Promise<void> {
+  private async refreshCategoriesInBackground(): Promise<void> {
     const categories = await fetchCategories()
     await db.transaction('rw', db.categories, async () => {
       await db.categories.clear()
@@ -52,34 +71,52 @@ export class DataManager {
     })
   }
 
+  // Automatically queues writes when offline (via outbox) and maintains referential integrity
   async saveOrder(order: Order): Promise<void> {
     await db.transaction('rw', db.orders, db.products, db.outbox, async () => {
-      await db.orders.add(order)
+      // Referential integrity: ensure products exist before creating order
       for (const item of order.items) {
-        const product = await db.products.get(item.productId)
-        if (product) {
-          const newInventory = Math.max(
-            0,
-            (product.inventory ?? 0) - item.quantity,
-          )
-          if (newInventory !== product.inventory) {
-            await db.products.update(product.id, { inventory: newInventory })
-            const change: OutboxChange = {
-              id: `${Date.now()}-${product.id}`,
-              entity: 'product',
-              entityId: product.id,
-              op: 'upsert',
-              payload: {
-                ...product,
-                inventory: newInventory,
-                updatedAt: Date.now(),
-              },
-              ts: Date.now(),
-            }
-            await db.outbox.put(change)
-          }
+        const exists = await db.products.get(item.productId)
+        if (!exists) {
+          throw new Error(`Product not found: ${item.productId}`)
         }
       }
+
+      await db.orders.add(order)
+      this.emit({ type: 'write-applied', entity: 'order', id: order.id })
+
+      for (const item of order.items) {
+        const product = await db.products.get(item.productId)
+        if (!product) continue
+        const newInventory = Math.max(
+          0,
+          (product.inventory ?? 0) - item.quantity,
+        )
+        if (newInventory !== product.inventory) {
+          await db.products.update(product.id, { inventory: newInventory })
+          this.emit({
+            type: 'write-applied',
+            entity: 'product',
+            id: product.id,
+          })
+
+          const change: OutboxChange = {
+            id: `${Date.now()}-${product.id}`,
+            entity: 'product',
+            entityId: product.id,
+            op: 'upsert',
+            payload: {
+              ...product,
+              inventory: newInventory,
+              updatedAt: Date.now(),
+            },
+            ts: Date.now(),
+          }
+          await db.outbox.put(change)
+          this.emit({ type: 'write-queued', entity: 'product', id: product.id })
+        }
+      }
+
       const orderChange: OutboxChange = {
         id: `${Date.now()}-order-${order.id}`,
         entity: 'order',
@@ -89,6 +126,7 @@ export class DataManager {
         ts: Date.now(),
       }
       await db.outbox.put(orderChange)
+      this.emit({ type: 'write-queued', entity: 'order', id: order.id })
     })
   }
 
@@ -97,4 +135,4 @@ export class DataManager {
   }
 }
 
-export const dataManager = new DataManager()
+export const offlineDataStore = new OfflineDataStore()

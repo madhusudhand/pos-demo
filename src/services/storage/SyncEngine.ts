@@ -93,10 +93,25 @@ export class SyncEngine {
           db.orders,
           async () => {
             if (entity === 'product' && products) {
-              for (const p of products) await db.products.put(p)
+              for (const p of products) {
+                const existing = await db.products.get(p.id)
+                // Conflict resolution: pick the record with newer updatedAt when available
+                const incomingUpdatedAt = (p as any).updatedAt || 0
+                const existingUpdatedAt = (existing as any)?.updatedAt || 0
+                if (!existing || incomingUpdatedAt >= existingUpdatedAt) {
+                  await db.products.put(p)
+                }
+              }
             }
             if (entity === 'category' && categories) {
-              for (const c of categories) await db.categories.put(c)
+              for (const c of categories) {
+                const existing = await db.categories.get(c.id)
+                const incomingUpdatedAt = (c as any).updatedAt || 0
+                const existingUpdatedAt = (existing as any)?.updatedAt || 0
+                if (!existing || incomingUpdatedAt >= existingUpdatedAt) {
+                  await db.categories.put(c)
+                }
+              }
             }
             if (entity === 'order' && orders) {
               for (const o of orders) await db.orders.put(o)

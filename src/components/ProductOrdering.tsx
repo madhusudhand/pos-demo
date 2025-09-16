@@ -4,7 +4,7 @@ import { CustomizationModal } from './CustomizationModal'
 import { Cart } from './Cart'
 import { useCart } from '../hooks/useCart'
 import type { Product, CartItem } from '../types/pos'
-import { dataManager } from '../services/storage/DataManager'
+import { offlineDataStore } from '../services/storage/OfflineDataStore'
 import { printJobManager } from '../services/storage/PrintJobManager'
 
 interface ProductOrderingProps {
@@ -69,7 +69,7 @@ export const ProductOrdering: React.FC<ProductOrderingProps> = ({
       createdAt: Date.now(),
     }
     try {
-      await dataManager.saveOrder(order)
+      await offlineDataStore.saveOrder(order)
       // enqueue a receipt print job; kitchen/bar can be added similarly based on items
       await printJobManager.enqueue(order, 'receipt', 'normal')
     } catch (e) {

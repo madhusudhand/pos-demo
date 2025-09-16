@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { dataManager } from '../services/storage/DataManager'
+import { offlineDataStore } from '../services/storage/OfflineDataStore'
 import type { Category } from '../types/pos'
 
 interface CategorySelectorProps {
@@ -19,7 +19,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
     const loadCategories = async () => {
       try {
         setLoading(true)
-        const fetchedCategories = await dataManager.getCategories()
+        const fetchedCategories = await offlineDataStore.getCategories()
         setCategories(fetchedCategories)
       } catch (err) {
         console.error('Error loading categories:', err)

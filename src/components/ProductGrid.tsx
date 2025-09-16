@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import type { Product } from '../types/pos'
-import { dataManager } from '../services/storage/DataManager'
+import { offlineDataStore } from '../services/storage/OfflineDataStore'
 import { CategorySelector } from './CategorySelector'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../services/storage/db'
@@ -24,7 +24,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
       try {
         setLoading(true)
         setError(null)
-        const fetchedProducts = await dataManager.getProducts()
+        const fetchedProducts = await offlineDataStore.getProducts()
         setProducts(fetchedProducts)
       } catch (err) {
         setError('Failed to load products. Please try again.')
